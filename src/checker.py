@@ -17,3 +17,18 @@ def check_value(test, value, sex):
     if value > high:
         return "HIGH"
     return "NORMAL"
+
+# Values outside these ranges are almost certainly reading errors (OCR), not real results.
+PLAUSIBLE = {
+    "hemoglobin": (3.0, 25.0),
+    "wbc": (0.5, 100.0),
+    "platelets": (5.0, 2000.0),
+    "creatinine": (0.1, 20.0),
+    "hba1c": (3.0, 20.0),
+}
+
+def is_plausible(test, value):
+    if test not in PLAUSIBLE:
+        return True
+    low, high = PLAUSIBLE[test]
+    return low <= value <= high

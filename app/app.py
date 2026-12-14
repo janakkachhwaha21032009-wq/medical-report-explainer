@@ -8,6 +8,7 @@ from ocr_reader import read_text
 from report_parser import parse_report
 from checker import REFERENCE, check_value, is_plausible
 from explainer import explain, DISCLAIMER
+from tips import render_tips
 
 st.set_page_config(page_title="Medical Report Explainer", page_icon="🩺")
 st.title("🩺 Medical Report Explainer")
@@ -67,6 +68,7 @@ if uploaded:
             else:
                 st.warning(msg)
             st.write(explain(test, status, lang))
+            render_tips(st, test, status, lang)
             shown += 1
         if shown == 0:
             st.write("No values to explain yet.")

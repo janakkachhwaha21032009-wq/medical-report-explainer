@@ -9,10 +9,10 @@ ALIASES = {
 }
 
 def _pattern(alias):
-    # spaces in the alias become optional, so "platelet count" also matches "plateletcount"
     body = r"\s*".join(re.escape(w) for w in alias.split())
-    # short names (hb, plt, tlc) must stand alone as words, long names can be glued to other text
-    return rf"\b{body}\b" if len(alias.replace(" ", "")) <= 4 else body
+    if len(alias.replace(" ", "")) <= 4:
+        return rf"(?<![a-z]){body}(?![a-z])"
+    return body
 
 PAIRS = sorted(
     [(a, t) for t, names in ALIASES.items() for a in names],
@@ -27,6 +27,7 @@ def parse_report(text):
             m = pattern.search(line)
             if m:
                 rest = re.sub(r"\(.*?\)", " ", line[m.end():])
+                rest = re.sub(r"10\s*\^\s*\d+", " ", rest)   # remove units like 10^3
                 n = re.search(r"[0-9]+\.?[0-9]*", rest)
                 if n:
                     results[test] = float(n.group())
